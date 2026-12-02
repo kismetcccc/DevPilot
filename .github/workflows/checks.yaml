@@ -18,10 +18,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv sync --frozen
-      - run: uv run ruff check src tests scripts
-      - run: uv run mypy src
+      - run: uv run ruff check src tests scripts evaluations
+      - run: uv run mypy src evaluations --exclude evaluations/tests
       - run: uv run python scripts/gen_protocol_doc.py --check
-      - run: uv run pytest tests/unit -vv --timeout=60 --durations=10
+      - run: uv run pytest tests/unit evaluations/tests -vv --timeout=60 --durations=10
   postgres:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -48,4 +48,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv sync --frozen
-      - run: uv run pytest tests -m "not integration" -q --timeout=60
+      - run: uv run pytest tests evaluations/tests -m "not integration" -q --timeout=60

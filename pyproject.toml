@@ -62,7 +62,7 @@ explicit_package_bases = true # 明确包根，减少隐式命名空间误判
 
 # ---- Pytest：默认发现 tests/，异步用例自动管理 event loop ----
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "evaluations/tests"]
 asyncio_mode = "auto"
 markers = [
     "integration: marks tests that call the real Anthropic API (require ANTHROPIC_API_KEY)",

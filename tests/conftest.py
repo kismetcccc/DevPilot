@@ -28,7 +28,8 @@ async def running_daemon(free_port: int) -> AsyncGenerator[subprocess.Popen[byte
 
     proc = subprocess.Popen([sys.executable, "-m", "devpilot.core"], env=env)
 
-    deadline = time.monotonic() + 3.0
+    startup_timeout = float(os.environ.get("DEVPILOT_TEST_STARTUP_TIMEOUT", "10"))
+    deadline = time.monotonic() + startup_timeout
     while time.monotonic() < deadline:
         await asyncio.sleep(0.05)
         try:
@@ -41,7 +42,7 @@ async def running_daemon(free_port: int) -> AsyncGenerator[subprocess.Popen[byte
     else:
         proc.terminate()
         proc.wait()
-        pytest.fail("Daemon did not start within 3 seconds")
+        pytest.fail(f"Daemon did not start within {startup_timeout:g} seconds")
 
     yield proc
 

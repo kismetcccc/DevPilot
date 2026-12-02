@@ -231,6 +231,16 @@ tail -f ~/.devpilot/logs/core.log
 
 ## 开发与检查
 
+完整自动化评测入口见 [evaluations/README.md](evaluations/README.md)。专门用例保存在 `evaluations/cases/`，报告保存于独立运行目录：
+
+```sh
+# 不调用真实模型的现有回归与评测框架检查
+uv run python -m evaluations --suite regression
+
+# 当前 .env 模型的真实 API、PostgreSQL、功能、画像与短期记忆效率评测
+uv run python -m evaluations --live --max-api-requests 160
+```
+
 ```sh
 # 单元测试
 uv run pytest tests/unit -v
