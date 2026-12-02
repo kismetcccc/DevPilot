@@ -71,6 +71,18 @@ async def test_profile_persists_across_sessions_and_deduplicates(memory: MemoryS
     assert len(await store.history(user, "preferred_language")) == 1
 
 
+# 功能：验证超过查询上限的大画像仍优先召回核心偏好并遵守注入预算
+# 设计：插入排序领先的自定义字段，再将核心语言写入末尾，复现真实评测中的查询截断
+async def test_core_preference_survives_profile_limit(memory: MemoryService) -> None:
+    for index in range(250):
+        await memory.manage("s", "set", f"benchmark_{index:03}", "x" * 40)
+    await memory.manage("s", "set", "preferred_language", "中文")
+    profile, notes = await memory.snapshot("s")
+    assert '"key": "preferred_language"' in profile
+    assert "中文" in profile
+    assert len(profile) + len(notes) <= memory.config.context_max_chars
+
+
 # 功能：验证冲突偏好保持旧值，重复候选合并，用户确认后更新
 # 设计：分别检查候选队列与正式画像，并尝试再次确认已经失效的候选
 async def test_conflict_is_pending_until_confirmed(memory: MemoryService) -> None:

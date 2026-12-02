@@ -1,9 +1,18 @@
 from __future__ import annotations
 
 import re
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+CORE_PROFILE_KEYS = (
+    "preferred_language",
+    "preferred_name",
+    "response_style",
+    "occupation",
+    "preferred_programming_language",
+    "preferred_tools",
+)
 
 KEY_ALIASES = {
     "language": "preferred_language",
@@ -21,6 +30,15 @@ class MemoryFact(BaseModel):
     value: str = Field(min_length=1, max_length=1000)
     quote: str = Field(min_length=1, max_length=2000)
     intent: Literal["stable", "correction", "temporary", "inferred"] = "inferred"
+
+    @model_validator(mode="before")
+    @classmethod
+    # 仅兼容已观察到的布尔 stable 别名，冲突字段和其他额外字段仍由严格校验拒绝
+    def normalize_stability(cls, data: Any) -> Any:
+        if isinstance(data, dict) and "intent" not in data and type(data.get("stable")) is bool:
+            data = dict(data)
+            data["intent"] = "stable" if data.pop("stable") else "inferred"
+        return data
 
     @field_validator("key")
     @classmethod

@@ -12,6 +12,7 @@ import httpx
 
 from devpilot.core.bus.events import LlmModelSelectedEvent, LlmTokenEvent, LlmUsageEvent
 from devpilot.core.events.bus import EventBus
+from devpilot.core.llm.glm_tool_calls import parse_glm_tool_calls
 from devpilot.core.llm.provider import _SYSTEM_PROMPT, _now
 from devpilot.core.llm.types import LlmResponse, ToolCallBlock, UsageStats
 
@@ -160,6 +161,20 @@ class OpenAICompatibleProvider:
             if not call["id"] or not call["name"] or not isinstance(arguments, dict):
                 raise ValueError("Invalid model tool call")
             tool_calls.append(ToolCallBlock(call["id"], call["name"], arguments))
+        text = "".join(text_parts)
+        last_user = next((
+            message.get("content", "") for message in reversed(payload["messages"])
+            if message["role"] == "user"
+        ), "")
+        literal_request = isinstance(last_user, str) and any(
+            marker in last_user for marker in ("<tool_call>", "<arg_key>")
+        )
+        # 部分 GLM 网关泄漏原生协议；仅完整、已声明且未被用户作为示例请求的调用可恢复
+        if self._model.lower().startswith("glm-") and finish == "stop" and not tool_calls:
+            if not literal_request and tool_schemas:
+                tool_calls = parse_glm_tool_calls(text, tool_schemas)
+                if tool_calls:
+                    text = ""
         stats = None
         if usage:
             stats = UsageStats(
@@ -174,5 +189,5 @@ class OpenAICompatibleProvider:
         return LlmResponse(
             stop_reason="max_tokens" if finish == "length" else
             "tool_use" if tool_calls else "end_turn",
-            tool_calls=tool_calls, text="".join(text_parts), usage=stats,
+            tool_calls=tool_calls, text=text, usage=stats,
         )

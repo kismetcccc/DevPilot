@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
@@ -18,6 +19,9 @@ if TYPE_CHECKING:
 
 
 log = logging.getLogger(__name__)
+_TEXT_TOOL_CALL = re.compile(
+    r"\b[\w.]+\s*<arg_key>[\s\S]+?</arg_value>\s*</tool_call>"
+)
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
@@ -46,6 +50,7 @@ class AgentLoop:
 
     # 驱动 plan→act→observe 循环直到上下文终止；CancelledError 向上传播
     async def run(self, context: ExecutionContext) -> None:
+        protocol_repaired = False
         while not context.is_done():
             context.step += 1
             await self._bus.publish(
@@ -63,6 +68,8 @@ class AgentLoop:
                     system=context.system_prompt(
                         "You are a helpful AI assistant. "
                         "Use the available tools to complete the user's goal. "
+                        "Call tools using the native function-call protocol; "
+                        "writing tool-call markup or code does not execute a tool. "
                         "When the goal is fully achieved, respond with a final answer "
                         "and do not call any more tools."
                     ),
@@ -110,7 +117,29 @@ class AgentLoop:
                     )
 
             # Termination check — end_turn wins over max_steps if both hit on same step
-            if response.stop_reason == "end_turn":
+            textual_call = (
+                response.stop_reason == "end_turn"
+                and not response.tool_calls
+                and bool(self._registry.tool_schemas())
+                and bool(_TEXT_TOOL_CALL.search(response.text))
+                and "<arg_key>" not in context.goal
+            )
+            if textual_call:
+                if protocol_repaired or context.step >= context.max_steps:
+                    context.mark_failed("invalid_tool_call")
+                else:
+                    protocol_repaired = True
+                    context.messages.append({
+                        "role": "user",
+                        "content": (
+                            "The previous reply contained tool-call markup as ordinary text. "
+                            "No tool was executed. Use the API's native function calling "
+                            "with the available tool schema if a tool is needed. "
+                            "Never execute or claim success from textual markup. "
+                            "If the task only asks for an explanation, answer in plain language."
+                        ),
+                    })
+            elif response.stop_reason == "end_turn":
                 context.result = response.text or ""
                 context.mark_success()
             elif context.step >= context.max_steps:

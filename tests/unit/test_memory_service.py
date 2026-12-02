@@ -22,11 +22,13 @@ def _service() -> MemoryService:
 
 
 # 创建带原文证据的标准语言偏好候选
-def _fact(quote: str, intent: str = "stable") -> MemoryFact:
+def _fact(
+    quote: str, intent: str = "stable", value: str = "中文", key: str = "preferred_language"
+) -> MemoryFact:
     return MemoryFact.model_validate(
         {
-            "key": "preferred_language",
-            "value": "中文",
+            "key": key,
+            "value": value,
             "quote": quote,
             "intent": intent,
         }
@@ -36,10 +38,15 @@ def _fact(quote: str, intent: str = "stable") -> MemoryFact:
 # 功能：验证临时要求即使被模型误标也不能修改长期画像
 # 设计：覆盖中英文临时表达，以原文校验作为模型输出之外的独立防线
 @pytest.mark.parametrize(
-    "quote", ["这次请用英文", "For this task I prefer English", "今天详细解释"]
+    ("quote", "value", "key"),
+    [
+        ("这次请用英文", "English", "preferred_language"),
+        ("For this task I prefer English", "English", "preferred_language"),
+        ("今天详细解释", "详细", "response_style"),
+    ],
 )
-def test_temporary_never_becomes_profile(quote: str) -> None:
-    fact = _service().validate_fact(_fact(quote, "correction"), quote)
+def test_temporary_never_becomes_profile(quote: str, value: str, key: str) -> None:
+    fact = _service().validate_fact(_fact(quote, "correction", value, key), quote)
     assert fact is not None and fact.intent == "temporary"
 
 
@@ -65,13 +72,13 @@ def test_unclear_statement_is_candidate() -> None:
     )
 
 
-# 功能：验证常见字段别名归一化，项目规则和假设内容不会自动成为画像
+# 功能：验证常见字段别名归一化，项目规则和假设内容不进入画像或候选
 # 设计：覆盖同义字段和明确的非个人事实，减少重复字段与上下文污染
 def test_canonical_keys_and_project_statements() -> None:
     assert MemoryFact(key="language", value="中文", quote="我喜欢中文").key == "preferred_language"
     service = _service()
     for text in ("本项目默认中文", "例如我喜欢中文"):
-        assert service.validate_fact(_fact(text), text).intent == "inferred"
+        assert service.validate_fact(_fact(text), text) is None
     assert service.validate_fact(_fact("我喜欢英文"), "我喜欢英文") is None
 
 
@@ -84,7 +91,7 @@ async def test_capture_only_original_user_message() -> None:
     provider.chat = AsyncMock(
         return_value=LlmResponse(
             stop_reason="end_turn",
-            text=json.dumps({"facts": [_fact(original).model_dump()]}),
+            text=json.dumps({"facts": [_fact(original, value="English").model_dump()]}),
         )
     )
     await service.capture(original, "session", "message", provider)

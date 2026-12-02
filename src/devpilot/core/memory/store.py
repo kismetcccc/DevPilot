@@ -12,7 +12,7 @@ from psycopg import Connection
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
-from devpilot.core.memory.models import MemoryFact
+from devpilot.core.memory.models import CORE_PROFILE_KEYS, MemoryFact
 from devpilot.core.memory.schema import SCHEMA_SQL, SCHEMA_VERSION
 
 Row = dict[str, Any]
@@ -313,8 +313,9 @@ class PostgresMemoryStore:
             else:
                 cursor = conn.execute(
                     "SELECT * FROM devpilot_memory.profiles WHERE user_id=%s "
-                    "AND status='active' ORDER BY key LIMIT 200",
-                    (user_id,),
+                    "AND status='active' "
+                    "ORDER BY array_position(%s::text[],key) NULLS LAST,key LIMIT 200",
+                    (user_id, list(CORE_PROFILE_KEYS)),
                 )
             return list(cursor.fetchall())
 
