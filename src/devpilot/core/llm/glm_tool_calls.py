@@ -22,6 +22,19 @@ _TYPES: dict[str, tuple[type, ...]] = {
 }
 
 
+# 用户主动讨论原生标记时禁止兼容解码或协议修复，避免将示例变为真实调用
+def contains_tool_markup(text: str) -> bool:
+    return any(
+        marker in text
+        for marker in (
+            "<tool_call>",
+            "</tool_call>",
+            "<arg_key>",
+            "</arg_key>",
+        )
+    )
+
+
 # 严格按工具声明读取标量或 JSON，字符串保持原样，不猜测或执行参数内容
 def _value(raw: str, specification: dict[str, Any]) -> Any:
     kind = specification.get("type")

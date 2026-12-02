@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from devpilot.core.llm.types import LlmResponse
 from devpilot.core.tools.registry import ToolRegistry
 from tests.unit.test_loop import _ctx, _EchoTool, _events, _make_loop, _MockProvider, _tc
@@ -42,15 +44,16 @@ async def test_repeated_textual_tool_calls_fail_without_execution() -> None:
     assert not any(getattr(event, "type", "").startswith("tool.") for event in events)
 
 
+@pytest.mark.parametrize("marker", ["<arg_key>", "<tool_call>", "</tool_call>", "</arg_key>"])
 # 功能：验证用户明确讨论调用标记时不会触发格式修复或工具执行
 # 设计：将标记放入原始问题，区分代码讲解任务与模型误用工具协议
-async def test_user_requested_markup_remains_text() -> None:
+async def test_user_requested_markup_remains_text(marker: str) -> None:
     registry = ToolRegistry()
     registry.register(_EchoTool())
     loop, _ = _make_loop(
         _MockProvider([LlmResponse(stop_reason="end_turn", text=MALFORMED)]), registry
     )
     context = _ctx()
-    context.goal = "解释 <arg_key> 和 </tool_call> 标记"
+    context.goal = f"解释 {marker} 标记"
     await loop.run(context)
     assert context.status == "success" and context.step == 1

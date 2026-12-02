@@ -85,6 +85,9 @@ def test_glm_argument_types_follow_schema() -> None:
         ("other-model", "stop", "使用工具回显 safe", 0),
         ("glm-4.7-flash", "length", "使用工具回显 safe", 0),
         ("glm-4.7-flash", "stop", "解释 <arg_key> 示例", 0),
+        ("glm-4.7-flash", "stop", "解释 <tool_call> 示例", 0),
+        ("glm-4.7-flash", "stop", "解释 </tool_call> 示例", 0),
+        ("glm-4.7-flash", "stop", "解释 </arg_key> 示例", 0),
     ],
 )
 # 功能：验证兼容仅应用于完整 GLM 响应，其他模型、输出截断和用户讲解标记保持文本

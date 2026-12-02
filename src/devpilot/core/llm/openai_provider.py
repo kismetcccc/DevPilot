@@ -12,7 +12,7 @@ import httpx
 
 from devpilot.core.bus.events import LlmModelSelectedEvent, LlmTokenEvent, LlmUsageEvent
 from devpilot.core.events.bus import EventBus
-from devpilot.core.llm.glm_tool_calls import parse_glm_tool_calls
+from devpilot.core.llm.glm_tool_calls import contains_tool_markup, parse_glm_tool_calls
 from devpilot.core.llm.provider import _SYSTEM_PROMPT, _now
 from devpilot.core.llm.types import LlmResponse, ToolCallBlock, UsageStats
 
@@ -166,9 +166,7 @@ class OpenAICompatibleProvider:
             message.get("content", "") for message in reversed(payload["messages"])
             if message["role"] == "user"
         ), "")
-        literal_request = isinstance(last_user, str) and any(
-            marker in last_user for marker in ("<tool_call>", "<arg_key>")
-        )
+        literal_request = isinstance(last_user, str) and contains_tool_markup(last_user)
         # 部分 GLM 网关泄漏原生协议；仅完整、已声明且未被用户作为示例请求的调用可恢复
         if self._model.lower().startswith("glm-") and finish == "stop" and not tool_calls:
             if not literal_request and tool_schemas:

@@ -10,6 +10,7 @@ from devpilot.core.bus.events import StepFinishedEvent, StepStartedEvent
 from devpilot.core.context import ExecutionContext
 from devpilot.core.events.bus import EventBus
 from devpilot.core.llm.base import LLMProvider
+from devpilot.core.llm.glm_tool_calls import contains_tool_markup
 from devpilot.core.tools.invocation import invoke_tool
 from devpilot.core.tools.registry import ToolRegistry
 
@@ -122,7 +123,7 @@ class AgentLoop:
                 and not response.tool_calls
                 and bool(self._registry.tool_schemas())
                 and bool(_TEXT_TOOL_CALL.search(response.text))
-                and "<arg_key>" not in context.goal
+                and not contains_tool_markup(context.goal)
             )
             if textual_call:
                 if protocol_repaired or context.step >= context.max_steps:
