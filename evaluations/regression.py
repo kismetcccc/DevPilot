@@ -18,7 +18,7 @@ from evaluations.models import CaseResult
 async def stop_process(process: asyncio.subprocess.Process) -> None:
     if process.returncode is not None:
         return
-    if os.name == "nt":
+    if sys.platform == "win32":
         killer = await asyncio.create_subprocess_exec(
             "taskkill",
             "/PID",
@@ -78,20 +78,26 @@ async def run_regression(
     for name, arguments in commands:
         result = CaseResult(f"regression.{name}", f"现有 {name} 回归检查", "regression")
         started = time.perf_counter()
-        options = (
-            {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW}
-            if os.name == "nt"
-            else {"start_new_session": True}
-        )
-        process = await asyncio.create_subprocess_exec(
-            sys.executable,
-            *arguments,
-            cwd=root,
-            env=environment,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.STDOUT,
-            **options,
-        )
+        if sys.platform == "win32":
+            process = await asyncio.create_subprocess_exec(
+                sys.executable,
+                *arguments,
+                cwd=root,
+                env=environment,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.STDOUT,
+                creationflags=subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW,
+            )
+        else:
+            process = await asyncio.create_subprocess_exec(
+                sys.executable,
+                *arguments,
+                cwd=root,
+                env=environment,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.STDOUT,
+                start_new_session=True,
+            )
         try:
             async with asyncio.timeout(300):
                 output, _ = await process.communicate()
