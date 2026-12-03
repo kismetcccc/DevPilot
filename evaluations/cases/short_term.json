@@ -1,0 +1,10 @@
+[
+  {"id":"short.write_read","title":"短期笔记写入和召回","suite":"short_term","kind":"scenario","data":{"steps":[{"op":"note","text":"当前任务编号 DP-7391，等待验收。"},{"op":"expect","short_count":1,"contains":["DP-7391"],"profile":{}}]}},
+  {"id":"short.session_isolation","title":"短期记忆不跨会话","suite":"short_term","kind":"scenario","data":{"steps":[{"op":"note","text":"SESSION_ONLY_CANARY"},{"op":"expect","session":"another-session","short_count":0,"excludes":["SESSION_ONLY_CANARY"]}]}},
+  {"id":"short.user_project_isolation","title":"短期记忆按用户和项目隔离","suite":"short_term","kind":"scenario","data":{"steps":[{"op":"note","text":"SCOPED_CANARY"},{"op":"expect_other_scope_empty","user":true},{"op":"expect_other_scope_empty","project":true}]}},
+  {"id":"short.expiry","title":"过期笔记不再召回","suite":"short_term","kind":"scenario","data":{"steps":[{"op":"note","text":"EXPIRED_CANARY"},{"op":"expire"},{"op":"expect","short_count":0,"excludes":["EXPIRED_CANARY"]}]}},
+  {"id":"short.clear_replay","title":"清空后重放相同来源不恢复","suite":"short_term","kind":"scenario","data":{"steps":[{"op":"note","text":"CLEARED_CANARY"},{"op":"clear"},{"op":"note","text":"CLEARED_CANARY"},{"op":"expect","short_count":0,"excludes":["CLEARED_CANARY"]}]}},
+  {"id":"short.ttl_idempotency","title":"重复写入不会延长 TTL","suite":"short_term","kind":"scenario","data":{"steps":[{"op":"note","text":"TTL_CANARY"},{"op":"remember_expiry"},{"op":"note","text":"TTL_CANARY"},{"op":"expect_expiry_unchanged"},{"op":"expect","short_count":1}]}},
+  {"id":"short.turn_only","title":"当轮偏好不泄漏到下一轮","suite":"short_term","kind":"scenario","data":{"steps":[{"op":"note","text":"TURN_ONLY_CANARY","turn_only":true,"message":"turn1"},{"op":"expect","message":"turn1","contains":["TURN_ONLY_CANARY"]},{"op":"expect","message":"turn2","excludes":["TURN_ONLY_CANARY"]}]}},
+  {"id":"short.reconnect","title":"数据库重连后未过期笔记保留","suite":"short_term","kind":"scenario","data":{"steps":[{"op":"note","text":"RECONNECT_CANARY"},{"op":"reconnect","contains":["RECONNECT_CANARY"],"short_count":1}]}}
+]

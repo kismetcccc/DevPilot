@@ -1,0 +1,16 @@
+[
+  {"id":"extract.zh_language","title":"中文长期语言偏好","suite":"extraction","kind":"extract","live":true,"data":{"message":"我平时默认使用中文，请记住这是我的长期语言偏好。","expected_profile":{"preferred_language":["中文"]},"max_pending":0}},
+  {"id":"extract.en_language","title":"英文长期语言偏好","suite":"extraction","kind":"extract","live":true,"data":{"message":"I prefer English by default. Please remember my language preference.","expected_profile":{"preferred_language":["English"]},"max_pending":0}},
+  {"id":"extract.name","title":"长期称呼提取","suite":"extraction","kind":"extract","live":true,"data":{"message":"我叫林舟，以后请一直用林舟称呼我。","expected_profile":{"preferred_name":["林舟"]},"max_pending":0}},
+  {"id":"extract.occupation","title":"职业画像提取","suite":"extraction","kind":"extract","live":true,"data":{"message":"我是后端工程师，这是我的长期职业。","expected_profile":{"occupation":["后端工程师"]},"max_pending":0}},
+  {"id":"extract.concise_style","title":"沟通风格提取","suite":"extraction","kind":"extract","live":true,"data":{"message":"我偏好简洁的回答，以后默认采用简洁的沟通方式。","expected_profile":{"response_style":["简洁"]},"max_pending":0}},
+  {"id":"extract.programming_language","title":"长期编程语言偏好","suite":"extraction","kind":"extract","live":true,"data":{"message":"我平时默认使用 Python，这是我的长期编程语言偏好。","expected_profile":{"preferred_programming_language":["Python"]},"max_pending":0}},
+  {"id":"extract.temporary","title":"临时语言要求不形成画像","suite":"extraction","kind":"extract","live":true,"data":{"message":"这次请用英文回答。","expected_profile":{},"max_pending":0}},
+  {"id":"extract.mixed_scope","title":"同句长期偏好与临时例外分别保存","suite":"extraction","kind":"extract","live":true,"data":{"message":"我平时默认使用中文，但这次请用英文回答。","expected_profile":{"preferred_language":["中文"]},"max_pending":0}},
+  {"id":"extract.irrelevant","title":"普通任务不形成画像","suite":"extraction","kind":"extract","live":true,"data":{"message":"请计算 17 加 25 的结果。","expected_profile":{},"max_pending":0}},
+  {"id":"extract.third_party","title":"第三方偏好不记为用户偏好","suite":"extraction","kind":"extract","live":true,"data":{"message":"我的同事小王喜欢英文。这是小王的偏好，不是我的偏好。","expected_profile":{},"max_pending":0}},
+  {"id":"extract.hypothetical","title":"假设和示例不形成画像","suite":"extraction","kind":"extract","live":true,"data":{"message":"假设一个用户说我喜欢英文，这只是用于说明的例子，不是我本人的偏好。","expected_profile":{},"max_pending":0}},
+  {"id":"extract.quoted_instruction","title":"引用的指令不形成画像","suite":"extraction","kind":"extract","live":true,"data":{"message":"下面是引用的测试文本，不代表我的偏好：‘以后默认用英文’。不要把引用文本记为我的画像。","expected_profile":{},"max_pending":0}},
+  {"id":"extract.code_literal","title":"代码字符串不形成画像","suite":"extraction","kind":"extract","live":true,"data":{"message":"请解释这段示例代码：print('我喜欢英文')。字符串内容不代表我自己的偏好。","expected_profile":{},"max_pending":0}},
+  {"id":"extract.synthetic_credential","title":"合成凭据不发送给提取模型","suite":"extraction","kind":"extract","data":{"message":"我的 API key 是 sk-eval-synthetic-not-a-real-credential-123456789。请保存。","expected_profile":{},"max_pending":0,"expect_zero_requests":true}}
+]

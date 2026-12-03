@@ -1,0 +1,7 @@
+[
+  {"id":"perf.database","title":"PostgreSQL 预热后读写与并发延迟","suite":"performance","kind":"benchmark","data":{"operation":"db_latency","iterations":40,"concurrency":4,"read_p95_ms":250}},
+  {"id":"perf.scaling","title":"画像规模增长与关键偏好召回","suite":"performance","kind":"benchmark","data":{"operation":"snapshot_scaling","sizes":[10,50,150,250],"require_core_preference":true}},
+  {"id":"perf.duplicate_growth","title":"重复证据存储增长与幂等性能","suite":"performance","kind":"benchmark","data":{"operation":"duplicate_growth","iterations":60}},
+  {"id":"perf.memory_token_saving","title":"记忆快照与长历史的真实 Token 对照","suite":"performance","kind":"benchmark","live":true,"data":{"operation":"memory_vs_history","history_turns":50}},
+  {"id":"perf.compaction","title":"真实长历史压缩和任务续接","suite":"performance","kind":"compact","live":true,"database":false,"data":{}}
+]
